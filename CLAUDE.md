@@ -30,6 +30,15 @@ flutter build apk --release
 flutter pub run flutter_launcher_icons
 ```
 
+## Repositories and upstream
+
+- **Ours:** Forgejo `inwmesh/wardrive-android` (`origin`, source of truth), mirrored to GitHub
+  [InlandNWMesh/Meshcore-Wardrive-Android](https://github.com/InlandNWMesh/Meshcore-Wardrive-Android), where tagged releases (`v*`) are built and
+  published. The app's update check and download links point there (`lib/utils/update_url.dart`).
+- **Upstream:** mintylinux, source in `Meshcore-Wardrive-Android-Source` (remote `upstream`).
+  We branched at v1.0.22 and port upstream changes by hand; we don't track george-viaud's fork
+  (2026-12-11). `SpokaneMesh/...` was Roger's old GitHub account and holds no current releases.
+
 ## Architecture Overview
 
 **MeshCore Wardrive** is a Flutter/Dart Android app that wardrives LoRa mesh networks. It sends pings via a companion LoRa radio (USB serial or BLE), listens for observer responses via MQTT, and renders coverage as color-coded geohash grid squares on an OpenStreetMap.

@@ -38,11 +38,15 @@ void main() {
       }
     });
 
-    test('the default points at the SpokaneMesh repo, not an upstream fork', () {
+    test('the default points at the InlandNWMesh repo, not an upstream fork', () {
       // A prompt that sends contributors to someone else's releases is worse
       // than no prompt: it looks correct and hands out the wrong build.
-      expect(defaultReleasesUrl, contains('SpokaneMesh'));
-      expect(defaultReleasesUrl, startsWith('https://'));
+      expect(defaultReleasesUrl, startsWith('https://github.com/InlandNWMesh/'));
+      expect(latestReleaseApiUrl, startsWith('https://api.github.com/repos/InlandNWMesh/'));
+      for (final other in ['george-viaud', 'SpokaneMesh', 'mintylinux']) {
+        expect(defaultReleasesUrl, isNot(contains(other)));
+        expect(latestReleaseApiUrl, isNot(contains(other)));
+      }
     });
   });
 

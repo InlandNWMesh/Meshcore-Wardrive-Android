@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:url_launcher/url_launcher.dart';
+import '../utils/update_url.dart';
 import '../constants/app_version.dart';
 import '../state/map_state_notifier.dart';
 import '../services/settings_service.dart';
@@ -795,7 +796,7 @@ void _openDebugDiagnostics(BuildContext context, LocationService locationService
 Future<void> _checkForUpdates(BuildContext context, void Function(String) showSnackBar) async {
   try {
     final response = await http.get(
-      Uri.parse('https://api.github.com/repos/george-viaud/Meshcore-Wardrive-Android/releases/latest'),
+      Uri.parse(latestReleaseApiUrl),
     );
 
     if (response.statusCode == 200) {
@@ -841,7 +842,7 @@ Future<void> _checkForUpdates(BuildContext context, void Function(String) showSn
 }
 
 Future<void> _openGitHub(BuildContext context, void Function(String) showSnackBar) async {
-  final url = Uri.parse('https://github.com/george-viaud/Meshcore-Wardrive-Android/releases');
+  final url = Uri.parse(defaultReleasesUrl);
   if (await canLaunchUrl(url)) {
     await launchUrl(url, mode: LaunchMode.externalApplication);
   } else {

@@ -2,11 +2,11 @@
 
 A Flutter-based Android application for mapping MeshCore mesh network coverage in real-time.
 
-**Repository:** [george-viaud/Meshcore-Wardrive-Android](https://github.com/george-viaud/Meshcore-Wardrive-Android)
+**Repository:** [InlandNWMesh/Meshcore-Wardrive-Android](https://github.com/InlandNWMesh/Meshcore-Wardrive-Android) (maintained by Inland NW Mesh; upstream is [mintylinux](https://github.com/mintylinux/Meshcore-Wardrive-Android-Source), see [Upstream](#upstream))
 
 ## 🚀 Quick Start
 
-1. **Download the APK** from the [GitHub Releases page](https://github.com/george-viaud/Meshcore-Wardrive-Android/releases)
+1. **Download the APK** from the [GitHub Releases page](https://github.com/InlandNWMesh/Meshcore-Wardrive-Android/releases)
 2. **Enable "Install from Unknown Sources"** in your Android settings
 3. **Install the APK** on your device
 4. **Connect your LoRa device** via USB or Bluetooth
@@ -152,8 +152,18 @@ flutter build apk --debug
 GPL-3.0 — see [LICENSE](LICENSE).
 
 Derived from [mintylinux/Meshcore-Wardrive-Android-Source](https://github.com/mintylinux/Meshcore-Wardrive-Android-Source)
-via [george-viaud/Meshcore-Wardrive-Android](https://github.com/george-viaud/Meshcore-Wardrive-Android).
-Redistribution and modification are permitted under the GPL; corresponding source is published in this repository.
+(GPL-3.0). Redistribution and modification are permitted under the GPL; corresponding source is published in this repository.
+
+## Upstream
+
+Upstream is **mintylinux**: source in [Meshcore-Wardrive-Android-Source](https://github.com/mintylinux/Meshcore-Wardrive-Android-Source)
+(git remote `upstream`), releases in [Meshcore-Wardrive-Android](https://github.com/mintylinux/Meshcore-Wardrive-Android).
+This app branched from it at v1.0.22 (January 2026) and was maintained for a while through
+george-viaud's fork; since December 2026 Inland NW Mesh maintains it directly and no longer
+follows George's fork. Upstream features and fixes are ported here by hand when wanted: both
+sides have changed the same core files, and upstream uses a different application ID
+(`mintylinux.meshcore.wardrive`; ours is `com.inwmesh.wardrive`), so a plain merge doesn't apply.
+
 
 ## 🙏 Credits
 

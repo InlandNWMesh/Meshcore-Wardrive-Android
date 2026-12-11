@@ -8,7 +8,7 @@
 3. Enable **Install from Unknown Sources** or **Allow from this source** (Android 8+)
 
 ### Step 2: Download the APK
-1. Go to [github.com/george-viaud/Meshcore-Wardrive-Android/releases](https://github.com/george-viaud/Meshcore-Wardrive-Android/releases)
+1. Go to [github.com/InlandNWMesh/Meshcore-Wardrive-Android/releases](https://github.com/InlandNWMesh/Meshcore-Wardrive-Android/releases)
 2. Download the latest `meshcore_wardrive_vX.X.XX.apk`
 3. Transfer to your Android device if downloaded on a computer
 
@@ -76,7 +76,7 @@ You can update your token any time via **Settings → Configure API**.
 
 ## Updating
 
-1. Download the new APK from [GitHub Releases](https://github.com/george-viaud/Meshcore-Wardrive-Android/releases)
+1. Download the new APK from [GitHub Releases](https://github.com/InlandNWMesh/Meshcore-Wardrive-Android/releases)
 2. Install over the existing app — your data and token will be preserved
 
 ## Uninstalling

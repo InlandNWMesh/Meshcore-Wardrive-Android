@@ -2,7 +2,7 @@
 
 ## Download
 
-Get the latest APK from [GitHub Releases](https://github.com/george-viaud/Meshcore-Wardrive-Android/releases).
+Get the latest APK from [GitHub Releases](https://github.com/InlandNWMesh/Meshcore-Wardrive-Android/releases).
 
 ## Build and Install (from source)
 

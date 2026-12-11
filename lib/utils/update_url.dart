@@ -3,8 +3,12 @@
 /// The repo is public, so release assets download anonymously — no GitHub
 /// account, no auth. That matters: an update prompt is worthless if the link
 /// behind it asks for a login.
-const String defaultReleasesUrl =
-    'https://github.com/SpokaneMesh/Meshcore-Wardrive-Android/releases/latest';
+///
+/// Our releases live on InlandNWMesh/Meshcore-Wardrive-Android (2026-12-11). The
+/// old SpokaneMesh and george-viaud repos have no current releases.
+const String releasesRepo = 'InlandNWMesh/Meshcore-Wardrive-Android';
+const String defaultReleasesUrl = 'https://github.com/$releasesRepo/releases/latest';
+const String latestReleaseApiUrl = 'https://api.github.com/repos/$releasesRepo/releases/latest';
 
 /// Resolve the download link, preferring the server's value.
 ///
