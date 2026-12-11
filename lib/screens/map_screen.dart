@@ -26,6 +26,7 @@ import '../models/map_display_settings.dart';
 import '../state/map_state_notifier.dart';
 import '../widgets/map_layers.dart';
 import '../widgets/map_control_panel.dart';
+import '../widgets/ping_result_card.dart';
 import 'dialogs/show_antenna_warning_dialog.dart';
 import 'dialogs/show_coverage_info_dialog.dart';
 import 'dialogs/show_sample_info_dialog.dart';
@@ -70,6 +71,9 @@ class _MapScreenState extends State<MapScreen> {
   StreamSubscription<LatLng>? _positionSubscription;
   StreamSubscription<void>? _sampleSavedSubscription;
   StreamSubscription<String>? _pingEventSubscription;
+  StreamSubscription<PingResult>? _pingResultSubscription;
+  PingResult? _lastPingResult; // shown in the ping result card
+  Timer? _pingCardTimer;
   StreamSubscription<int?>? _batterySubscription;
   StreamSubscription<bool>? _geofenceStatusSubscription;
 
@@ -124,6 +128,9 @@ class _MapScreenState extends State<MapScreen> {
       }
     });
     
+    // Who heard each auto-ping: the ping result card (community request #10)
+    _pingResultSubscription = _locationService.pingResultStream.listen(_showPingResult);
+
     _geofenceStatusSubscription = _locationService.geofenceStatusStream.listen((outside) {
       if (mounted) setState(() => _outsideGeofence = outside);
     });
@@ -402,6 +409,8 @@ class _MapScreenState extends State<MapScreen> {
     _positionSubscription?.cancel();
     _sampleSavedSubscription?.cancel();
     _pingEventSubscription?.cancel();
+    _pingResultSubscription?.cancel();
+    _pingCardTimer?.cancel();
     _geofenceStatusSubscription?.cancel();
     _sonarService.dispose();
     _locationService.dispose();
@@ -509,6 +518,18 @@ class _MapScreenState extends State<MapScreen> {
             onClearData: _clearData,
             unuploadedCount: _unuploadedCount,
           ),
+          if (_lastPingResult != null)
+            Positioned(
+              left: 12,
+              right: 72, // clear of the compass/location buttons
+              bottom: 16,
+              child: SafeArea(
+                child: Align(
+                  alignment: Alignment.bottomLeft,
+                  child: PingResultCard(result: _lastPingResult!, onDismiss: _hidePingResult),
+                ),
+              ),
+            ),
           if (_outsideGeofence)
             Positioned(
               top: 0, left: 0, right: 0,
@@ -685,6 +706,8 @@ class _MapScreenState extends State<MapScreen> {
       rssi: result.rssi,
       snr: result.snr,
       pingSuccess: result.status == PingStatus.success,
+      // Every repeater that answered, as auto-pings already record
+      repeaters: result.responses.map((r) => r.toJson()).toList(),
     );
     
     await DatabaseService().insertSample(sample);
@@ -692,14 +715,23 @@ class _MapScreenState extends State<MapScreen> {
     // Reload samples to update map
     await _loadSamples();
 
-    // Show result
-    if (result.status == PingStatus.success) {
-      _showSnackBar('✅ Ping heard by ${result.nodeId}');
-    } else if (result.status == PingStatus.timeout) {
-      _showSnackBar('❌ No response - dead zone');
-    } else {
-      _showSnackBar('❌ Ping failed: ${result.error}');
-    }
+    // Show who heard it
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).hideCurrentSnackBar(); // "Sending ping..."
+    _showPingResult(result);
+  }
+
+  /// Show a ping's result card for kPingResultCardSeconds; a newer ping replaces it.
+  void _showPingResult(PingResult result) {
+    if (!mounted) return;
+    _pingCardTimer?.cancel();
+    setState(() => _lastPingResult = result);
+    _pingCardTimer = Timer(const Duration(seconds: kPingResultCardSeconds), _hidePingResult);
+  }
+
+  void _hidePingResult() {
+    _pingCardTimer?.cancel();
+    if (mounted && _lastPingResult != null) setState(() => _lastPingResult = null);
   }
 
   void _showConnectionDialog() {

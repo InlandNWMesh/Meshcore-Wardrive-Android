@@ -62,6 +62,10 @@ class LocationService {
   final _pingEventController = StreamController<String>.broadcast();
   Stream<String> get pingEventStream => _pingEventController.stream;
 
+  // Full result of each auto-ping (who answered), for the map's ping result card
+  final _pingResultController = StreamController<PingResult>.broadcast();
+  Stream<PingResult> get pingResultStream => _pingResultController.stream;
+
   /// Check if location permissions are granted
   Future<bool> checkPermissions() async {
     LocationPermission permission = await Geolocator.checkPermission();
@@ -504,6 +508,7 @@ class LocationService {
       
       // Notify UI
       _pingEventController.add(pingSuccess ? 'success' : 'failed');
+      if (!_pingResultController.isClosed) _pingResultController.add(pingResult);
       
       // Reset notification after 3 seconds
       Future.delayed(const Duration(seconds: 3), () {
@@ -622,6 +627,7 @@ class LocationService {
     _currentPositionController.close();
     _sampleSavedController.close();
     _pingEventController.close();
+    _pingResultController.close();
     _geofenceStatusController.close();
     _loraCompanion.dispose();
   }
