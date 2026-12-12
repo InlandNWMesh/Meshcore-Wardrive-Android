@@ -134,3 +134,14 @@ Requires Android foreground service (`flutter_foreground_task`) with persistent 
 ## Tests
 
 The test suite (`test/`) is currently minimal (widget smoke test only). There are no unit tests for services or models yet.
+
+
+## Upstream contributions (Roger, 2026-12-12)
+
+Improvements that upstream (mintylinux) could use are sent back as small, separate PRs. When you
+commit one, file a Plane issue the same day as a child of
+[INWW-43](https://plane.lcnb.cc/labcrux/browse/INWW-43/) with the label `upstream`. Give it our commit,
+what upstream has today, and the porting effort. Exclusions: our server, branding, app ID, and
+anything upstream already fixed. Our code has drifted too far for cherry-picks, so port each change
+by hand onto a branch `upstream/<topic>` based on `upstream/main`, and build and test it there. PRs
+come from an InlandNWMesh fork of upstream, and each one is opened only with Roger's OK.
