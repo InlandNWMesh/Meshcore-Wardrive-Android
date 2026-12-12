@@ -15,6 +15,7 @@ import '../services/upload_service.dart';
 import '../services/settings_service.dart';
 import '../services/region_service.dart';
 import '../utils/geohash_utils.dart';
+import '../utils/map_tiles.dart';
 import 'package:usb_serial/usb_serial.dart';
 import 'package:flutter_blue_plus/flutter_blue_plus.dart';
 import 'package:flutter/services.dart';
@@ -619,13 +620,7 @@ class _MapScreenState extends State<MapScreen> {
         },
       ),
       children: [
-        TileLayer(
-          urlTemplate: isDarkMode
-              ? 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}.png'
-              : 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-          subdomains: isDarkMode ? const ['a', 'b', 'c', 'd'] : const [],
-          userAgentPackageName: 'com.meshcore.wardrive',
-        ),
+        baseMapTileLayer(dark: isDarkMode),
         if (_notifier.state.displaySettings.showCoverage && _notifier.state.aggregationResult != null)
           ...buildCoverageLayers(
             _notifier.state.aggregationResult!,
@@ -668,6 +663,7 @@ class _MapScreenState extends State<MapScreen> {
               isFilled: true,
             ),
           ]),
+        osmAttribution(),
       ],
     );
   }

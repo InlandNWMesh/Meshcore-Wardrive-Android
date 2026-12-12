@@ -4,6 +4,7 @@ import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 import '../services/settings_service.dart';
 import '../services/location_service.dart';
+import '../utils/map_tiles.dart';
 
 class GeofenceScreen extends StatefulWidget {
   final LocationService locationService;
@@ -181,8 +182,8 @@ class _GeofenceScreenState extends State<GeofenceScreen> {
             ),
             children: [
               TileLayer(
-                urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-                userAgentPackageName: 'org.inwmesh.wardrive',
+                urlTemplate: kOsmTileUrl,
+                userAgentPackageName: kTileUserAgentPackage,
               ),
               if (_hasFence)
                 PolygonLayer(polygons: [
