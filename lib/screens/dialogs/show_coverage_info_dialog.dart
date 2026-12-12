@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../models/models.dart';
+import '../../utils/square_info_format.dart';
 
 void showCoverageInfoDialog(BuildContext context, Coverage coverage) {
   final total = coverage.received + coverage.lost;
@@ -10,12 +11,7 @@ void showCoverageInfoDialog(BuildContext context, Coverage coverage) {
   final lostDisplay = coverage.lost.toStringAsFixed(1);
   final totalDisplay = total.toStringAsFixed(1);
 
-  final uniquePrefixes = coverage.repeaters
-      .map((id) => id.substring(0, id.length >= 2 ? 2 : id.length))
-      .toSet()
-      .toList()
-    ..sort();
-  final repeaterText = uniquePrefixes.isNotEmpty ? uniquePrefixes.join(', ') : 'None';
+  final heard = squareHeardRows(coverage);
 
   showDialog(
     context: context,
@@ -52,27 +48,42 @@ void showCoverageInfoDialog(BuildContext context, Coverage coverage) {
               Flexible(child: Text(lostDisplay)),
             ],
           ),
-          if (coverage.received > 0) const SizedBox(height: 8),
-          if (coverage.received > 0)
-            Row(
-              children: [
-                const Text('Repeaters Heard: ', style: TextStyle(fontWeight: FontWeight.bold)),
-                Text('${uniquePrefixes.length}'),
-              ],
-            ),
-          if (coverage.received > 0) const SizedBox(height: 4),
-          if (coverage.received > 0)
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Text('Repeater IDs: ', style: TextStyle(fontWeight: FontWeight.bold)),
-                Expanded(
-                  child: Text(
-                    repeaterText,
-                    style: const TextStyle(fontFamily: 'monospace', fontSize: 12),
-                  ),
+          const SizedBox(height: 12),
+          Text(
+            heard.isEmpty ? 'No repeater answered here' : 'Heard by ${heard.length} repeater${heard.length == 1 ? '' : 's'}:',
+            style: const TextStyle(fontWeight: FontWeight.bold),
+          ),
+          if (heard.isNotEmpty) const SizedBox(height: 4),
+          if (heard.isNotEmpty)
+            ConstrainedBox(
+              constraints: const BoxConstraints(maxHeight: 220),
+              child: SingleChildScrollView(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    for (final r in heard)
+                      Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 3),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text.rich(TextSpan(children: [
+                              TextSpan(
+                                text: r.id,
+                                style: const TextStyle(fontFamily: 'monospace', fontWeight: FontWeight.bold),
+                              ),
+                              if (r.name != null) TextSpan(text: '  ${r.name}'),
+                            ])),
+                            Text(
+                              '${heardDetail(r)} · ${heardAgo(r.lastHeard)}',
+                              style: TextStyle(fontSize: 12, color: Theme.of(context).hintColor),
+                            ),
+                          ],
+                        ),
+                      ),
+                  ],
                 ),
-              ],
+              ),
             ),
         ],
       ),

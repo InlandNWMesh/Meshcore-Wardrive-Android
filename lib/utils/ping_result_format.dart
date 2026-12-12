@@ -25,7 +25,7 @@ String shortPingId(String nodeId) {
 }
 
 /// The name, unless it only repeats the ID (readings that carry just a hash).
-String? _displayName(String id, String? name) {
+String? pingDisplayName(String id, String? name) {
   final n = name?.trim();
   if (n == null || n.isEmpty) return null;
   final upper = n.toUpperCase();
@@ -42,7 +42,7 @@ List<PingCardRow> pingCardRows(PingResult result) {
   for (final r in result.responses) {
     final id = shortPingId(r.nodeId);
     if (id.isEmpty || !seen.add(id)) continue;
-    rows.add(PingCardRow(id: id, name: _displayName(id, r.name), snr: r.snr, rssi: r.rssi));
+    rows.add(PingCardRow(id: id, name: pingDisplayName(id, r.name), snr: r.snr, rssi: r.rssi));
   }
   if (rows.isEmpty && (result.nodeId ?? '').isNotEmpty) {
     final id = shortPingId(result.nodeId!);

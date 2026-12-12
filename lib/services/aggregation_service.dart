@@ -1,5 +1,6 @@
 import '../models/models.dart';
 import '../utils/geohash_utils.dart';
+import '../utils/ping_result_format.dart';
 
 class AggregationService {
   /// Build indexes from samples and repeaters
@@ -22,6 +23,14 @@ class AggregationService {
         'elevation': repeater.elevation,
         'repeater': repeater,
       };
+    }
+
+    // Names of known repeaters by short ID, for the square pop-up
+    final Map<String, String> nameByShortId = {};
+    for (final repeater in repeaters) {
+      final id = shortPingId(repeater.id);
+      final name = pingDisplayName(id, repeater.name);
+      if (id.length == kPingCardIdLength && name != null) nameByShortId[id] = name;
     }
 
     // Group samples by coverage area and analyze for contradictions
@@ -106,6 +115,7 @@ class AggregationService {
         // Apply weighted sample to coverage stats
         if (sample.pingSuccess == true) {
           coverage.received += weight; // Successful ping (observer heard us)
+          recordSquareRepeaters(coverage, sample, nameByShortId);
           
           // Track which repeater actually responded (from sample.path = nodeId)
           if (sample.path != null && sample.path!.isNotEmpty) {
@@ -217,6 +227,29 @@ class AggregationService {
     if (received >= 10) return 0.5;
     if (received >= 5) return 0.4;
     return 0.3;
+  }
+}
+
+/// Adds every repeater that answered [sample] to [coverage.heardBy]: the full
+/// responder list when the sample has one, else its best responder (`path`).
+void recordSquareRepeaters(Coverage coverage, Sample sample, Map<String, String> nameByShortId) {
+  final entries = <({String nodeId, String? name, int? snr, int? rssi})>[];
+  for (final r in sample.repeaters) {
+    final nodeId = (r['nodeId'] ?? '').toString();
+    if (nodeId.isEmpty) continue;
+    entries.add((nodeId: nodeId, name: r['name'] as String?, snr: (r['snr'] as num?)?.toInt(), rssi: (r['rssi'] as num?)?.toInt()));
+  }
+  if (entries.isEmpty && (sample.path ?? '').isNotEmpty && sample.path != 'Unknown') {
+    entries.add((nodeId: sample.path!, name: null, snr: sample.snr, rssi: sample.rssi));
+  }
+  for (final e in entries) {
+    final id = shortPingId(e.nodeId);
+    final heard = coverage.heardBy.putIfAbsent(id, () => SquareRepeater(id: id, lastHeard: sample.timestamp));
+    heard.count++;
+    heard.name ??= pingDisplayName(id, e.name) ?? nameByShortId[id];
+    if (e.snr != null && (heard.bestSnr == null || e.snr! > heard.bestSnr!)) heard.bestSnr = e.snr;
+    if (e.rssi != null && (heard.bestRssi == null || e.rssi! > heard.bestRssi!)) heard.bestRssi = e.rssi;
+    if (sample.timestamp.isAfter(heard.lastHeard)) heard.lastHeard = sample.timestamp;
   }
 }
 

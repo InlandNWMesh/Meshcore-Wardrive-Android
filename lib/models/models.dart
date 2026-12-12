@@ -116,6 +116,10 @@ class Coverage {
   DateTime? updated;
   List<String> repeaters;
 
+  /// Every repeater that answered a ping in this square, by short ID (filled by
+  /// aggregation, not stored). Shown in the square's pop-up.
+  final Map<String, SquareRepeater> heardBy = {};
+
   Coverage({
     required this.id,
     required this.position,
@@ -152,6 +156,18 @@ class Coverage {
       repeaters: (json['rptr'] as List<dynamic>?)?.cast<String>() ?? [],
     );
   }
+}
+
+/// One repeater that heard pings in a coverage square.
+class SquareRepeater {
+  final String id; // short ID, 6 hex characters
+  String? name;
+  int? bestSnr;
+  int? bestRssi;
+  DateTime lastHeard;
+  int count;
+
+  SquareRepeater({required this.id, this.name, this.bestSnr, this.bestRssi, required this.lastHeard, this.count = 0});
 }
 
 class Repeater {
