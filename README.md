@@ -177,7 +177,7 @@ For issues and questions:
 
 ---
 
-**Current Version:** 1.0.31
+**Current Version:** 1.0.36
 
 **Minimum Android Version:** Android 5.0 (API 21)
 

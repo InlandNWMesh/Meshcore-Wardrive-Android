@@ -32,9 +32,14 @@ flutter pub run flutter_launcher_icons
 
 ## Repositories and upstream
 
-- **Ours:** Forgejo `inwmesh/wardrive-android` (`origin`, source of truth), mirrored to GitHub
-  [InlandNWMesh/Meshcore-Wardrive-Android](https://github.com/InlandNWMesh/Meshcore-Wardrive-Android), where tagged releases (`v*`) are built and
-  published. The app's update check and download links point there (`lib/utils/update_url.dart`).
+- **Ours:** Forgejo `inwmesh/wardrive-android` (`origin`, source of truth), push-mirrored to GitHub
+  [InlandNWMesh/Meshcore-Wardrive-Android](https://github.com/InlandNWMesh/Meshcore-Wardrive-Android)
+  (never push to GitHub directly). Releases are published there; the app's update check and
+  download links point there (`lib/utils/update_url.dart`).
+- **Releasing:** APKs are built **locally** with the release key (`android/key.properties`, never
+  in git or CI; there is no GitHub Actions build) and uploaded with `gh release create`. A new
+  version goes out first as a **pre-release** for testers: the update check reads GitHub's
+  `releases/latest`, which skips pre-releases, so nobody is prompted until it's marked a release.
 - **Upstream:** mintylinux, source in `Meshcore-Wardrive-Android-Source` (remote `upstream`).
   We branched at v1.0.22 and port upstream changes by hand; we don't track george-viaud's fork
   (2026-12-11). `SpokaneMesh/...` was Roger's old GitHub account and holds no current releases.
