@@ -13,6 +13,11 @@ class UploadService {
   static const String _lastUploadKey = 'last_upload_timestamp';
 
   // Default base URL (token is stored separately)
+  // INWW-65: link the contributor's radio to their account (opt-in, off by default).
+  static const String _linkRadioKey = 'link_radio_enabled';
+  static const String _radioKeyPrefixKey = 'radio_key_prefix';
+  static const String _radioOptOutPendingKey = 'radio_optout_pending';
+
   static const String defaultApiUrl = 'https://wardrive.inwmesh.org/api/samples/';
 
   final DatabaseService _db = DatabaseService();
@@ -27,6 +32,44 @@ class UploadService {
       return s;
     }
     return norm(baseUrl) == norm(defaultApiUrl);
+  }
+
+  /// Remember the connected radio's key: the first 8 hex of its public key, as MeshMapper
+  /// sends. Kept after disconnecting, because uploads often happen later.
+  static Future<void> rememberRadioKey(String publicKeyHex) async {
+    if (publicKeyHex.length < 8) return;
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(_radioKeyPrefixKey, publicKeyHex.substring(0, 8).toUpperCase());
+  }
+
+  Future<String?> getRadioKeyPrefix() async =>
+      (await SharedPreferences.getInstance()).getString(_radioKeyPrefixKey);
+
+  Future<bool> getLinkRadio() async =>
+      (await SharedPreferences.getInstance()).getBool(_linkRadioKey) ?? false;
+
+  /// Turning it off asks the server, on the next upload, to forget the radios it stored.
+  Future<void> setLinkRadio(bool on) async {
+    final prefs = await SharedPreferences.getInstance();
+    final was = prefs.getBool(_linkRadioKey) ?? false;
+    await prefs.setBool(_linkRadioKey, on);
+    if (was && !on) await prefs.setBool(_radioOptOutPendingKey, true);
+    if (on) await prefs.remove(_radioOptOutPendingKey);
+  }
+
+  /// Extra upload fields for the radio link. Only ever sent to the community server.
+  static Map<String, dynamic> radioLinkFields({
+    required bool enabled,
+    required String? prefix,
+    required bool optOutPending,
+    required bool isDefaultServer,
+  }) {
+    if (!isDefaultServer) return const {};
+    if (enabled && prefix != null && RegExp(r'^[0-9A-F]{8}$').hasMatch(prefix)) {
+      return {'deviceKey': prefix};
+    }
+    if (!enabled && optOutPending) return {'deviceKeyOptOut': true};
+    return const {};
   }
 
   Future<String> getApiUrl() async {
@@ -164,13 +207,22 @@ class UploadService {
         }
       }
 
+      final prefs = await SharedPreferences.getInstance();
+      final radio = radioLinkFields(
+        enabled: prefs.getBool(_linkRadioKey) ?? false,
+        prefix: prefs.getString(_radioKeyPrefixKey),
+        optOutPending: prefs.getBool(_radioOptOutPendingKey) ?? false,
+        isDefaultServer: isDefault,
+      );
+
       final response = await _httpClient.post(
         Uri.parse(apiUrl),
         headers: {'Content-Type': 'application/json'},
-        body: jsonEncode({'samples': samplesJson}),
+        body: jsonEncode({'samples': samplesJson, ...radio}),
       ).timeout(const Duration(seconds: 30));
 
       if (response.statusCode == 200) {
+        if (radio.containsKey('deviceKeyOptOut')) await prefs.remove(_radioOptOutPendingKey);
         final responseData = jsonDecode(response.body);
         await _setLastUploadTime(DateTime.now());
 

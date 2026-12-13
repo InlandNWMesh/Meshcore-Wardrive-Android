@@ -10,6 +10,7 @@ import 'package:latlong2/latlong.dart';
 import 'debug_log_service.dart';
 import 'meshcore_protocol.dart';
 import '../models/models.dart';
+import 'upload_service.dart';
 import '../utils/buffer_utils.dart';
 
 enum ConnectionType { usb, bluetooth, none }
@@ -619,9 +620,13 @@ class LoRaCompanionService {
 
   /// Handle RESP_CODE_SELF_INFO - device information
   void _handleSelfInfo(Uint8List data) {
-    // TODO: Parse device name from self info
-    // For now, just log that we received it
+    // Payload after the code byte: adv_type, tx_power, max_tx_power, then the 32-byte
+    // public key. Only its first 4 bytes are kept, for the opt-in radio link (INWW-65).
     _debugLog.logInfo('Received device self info');
+    if (data.length >= 3 + 32) {
+      final hex = data.sublist(3, 7).map((b) => b.toRadixString(16).padLeft(2, '0')).join();
+      UploadService.rememberRadioKey(hex);
+    }
   }
 
   // ============================================================================

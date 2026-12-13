@@ -105,4 +105,17 @@ void main() {
       expect(calledUrl?.path, contains('validate'));
     });
   });
+
+  group('radioLinkFields (INWW-65)', () {
+    Map<String, dynamic> f({bool on = true, String? prefix = 'A1B2C3D4', bool pending = false, bool def = true}) =>
+        UploadService.radioLinkFields(enabled: on, prefix: prefix, optOutPending: pending, isDefaultServer: def);
+    test('on with a key sends it', () => expect(f(), {'deviceKey': 'A1B2C3D4'}));
+    test('off by default sends nothing', () => expect(f(on: false), isEmpty));
+    test('turned off asks the server to forget', () => expect(f(on: false, pending: true), {'deviceKeyOptOut': true}));
+    test('never sent to another server', () => expect(f(def: false), isEmpty));
+    test('no or malformed key sends nothing', () {
+      expect(f(prefix: null), isEmpty);
+      expect(f(prefix: 'XYZ'), isEmpty);
+    });
+  });
 }

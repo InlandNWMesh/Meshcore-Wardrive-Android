@@ -15,6 +15,8 @@ Future<void> showUploadSettingsDialog(
 }) async {
   final currentUrl = await uploadService.getApiUrl();
   final currentToken = await uploadService.getContributorToken();
+  bool linkRadio = await uploadService.getLinkRadio();
+  final radioPrefix = await uploadService.getRadioKeyPrefix();
   final urlController = TextEditingController(text: currentUrl);
   final tokenController = TextEditingController(text: currentToken);
 
@@ -51,6 +53,7 @@ Future<void> showUploadSettingsDialog(
         Future<void> save() async {
           await uploadService.setApiUrl(urlController.text);
           await uploadService.setContributorToken(tokenController.text);
+          await uploadService.setLinkRadio(linkRadio);
           if (context.mounted) Navigator.pop(context);
           showSnackBar?.call('Upload settings saved');
         }
@@ -120,6 +123,20 @@ Future<void> showUploadSettingsDialog(
                   });
                   if (val.length >= 8) runValidation();
                 },
+              ),
+              const SizedBox(height: 8),
+              SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                title: const Text('Link my radio to my account', style: TextStyle(fontSize: 14)),
+                subtitle: Text(
+                  'Sends the start of your radio\'s public key '
+                  '(${radioPrefix ?? 'read when you connect it'}) with uploads, so your drives '
+                  'can show with your node. This ties your account to your radio. '
+                  'Turning it off removes the link on your next upload.',
+                  style: const TextStyle(fontSize: 12),
+                ),
+                value: linkRadio,
+                onChanged: (v) => setState(() => linkRadio = v),
               ),
             ],
           ),
