@@ -8,6 +8,8 @@ import '../state/map_state_notifier.dart';
 import '../services/settings_service.dart';
 import '../services/location_service.dart';
 import 'debug_diagnostics_screen.dart';
+import '../services/sound_service.dart';
+import 'sound_settings_screen.dart';
 import '../main.dart';
 
 void showMapSettingsSheet(
@@ -22,10 +24,7 @@ void showMapSettingsSheet(
   required Future<void> Function() onLoadSamples,
   required void Function() onScanForRepeaters,
   required void Function() onRefreshContacts,
-  required bool sonarPingEnabled,
-  required int sonarPingInterval,
-  required void Function(bool) onSonarEnabledChanged,
-  required void Function(int) onSonarIntervalChanged,
+  required SoundService sounds,
   required Future<void> Function(int?) onMaxEdgeResponsesChanged,
   required bool regionDiscoveryEnabled,
   required void Function(bool) onRegionDiscoveryChanged,
@@ -262,25 +261,17 @@ void showMapSettingsSheet(
                     Navigator.pop(context);
                   },
                 ),
-                SwitchListTile(
-                  title: const Text('Audio Ping While Recording'),
-                  subtitle: const Text('Plays a sonar sound to confirm tracking is active'),
-                  value: sonarPingEnabled,
-                  onChanged: (value) {
-                    onSonarEnabledChanged(value);
+                ListTile(
+                  title: const Text('Sounds'),
+                  subtitle: Text(_soundsSummary(sounds)),
+                  leading: const Icon(Icons.volume_up),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () {
                     Navigator.pop(context);
+                    Navigator.of(context).push(MaterialPageRoute(
+                        builder: (_) => SoundSettingsScreen(sounds: sounds)));
                   },
                 ),
-                if (sonarPingEnabled)
-                  ListTile(
-                    title: const Text('Ping Interval'),
-                    subtitle: Text('Every $sonarPingInterval seconds'),
-                    trailing: const Icon(Icons.tune),
-                    onTap: () {
-                      Navigator.pop(context);
-                      _setSonarInterval(context, sonarPingInterval, onSonarIntervalChanged, showSnackBar);
-                    },
-                  ),
                 const Divider(),
                 const Padding(
                   padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
@@ -729,59 +720,9 @@ Future<void> _setMaxEdgeResponses(
   }
 }
 
-Future<void> _setSonarInterval(
-  BuildContext context,
-  int currentInterval,
-  void Function(int) onChanged,
-  void Function(String) showSnackBar,
-) async {
-  int selected = currentInterval;
-
-  final confirmed = await showDialog<bool>(
-    context: context,
-    builder: (context) => StatefulBuilder(
-      builder: (context, setState) => AlertDialog(
-        title: const Text('Sonar Ping Interval'),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text('Every $selected seconds',
-                style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
-            Slider(
-              value: selected.toDouble(),
-              min: 5,
-              max: 60,
-              divisions: 11, // 5,10,15,20,25,30,35,40,45,50,55,60
-              label: '${selected}s',
-              onChanged: (v) => setState(() => selected = v.round()),
-            ),
-            const Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text('5s', style: TextStyle(fontSize: 12, color: Colors.grey)),
-                Text('60s', style: TextStyle(fontSize: 12, color: Colors.grey)),
-              ],
-            ),
-          ],
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel'),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: const Text('Save'),
-          ),
-        ],
-      ),
-    ),
-  );
-
-  if (confirmed == true) {
-    onChanged(selected);
-    showSnackBar('Sonar ping every ${selected}s');
-  }
+String _soundsSummary(SoundService sounds) {
+  final on = AppSound.values.where((x) => sounds.config[x]!.enabled).map((x) => x.title).toList();
+  return on.isEmpty ? 'Tracking ping, reply and no-reply sounds: all off' : 'On: ${on.join(', ')}';
 }
 
 void _openDebugDiagnostics(BuildContext context, LocationService locationService) {

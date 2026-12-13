@@ -38,7 +38,7 @@ import 'map_settings_sheet.dart';
 import 'chat_screen.dart';
 import '../services/chat_service.dart';
 import 'geofence_screen.dart';
-import '../services/sonar_ping_service.dart';
+import '../services/sound_service.dart';
 
 class MapScreen extends StatefulWidget {
   const MapScreen({super.key});
@@ -64,7 +64,7 @@ class _MapScreenState extends State<MapScreen> {
   /// Rebuilt after a drive rather than per frame; map paint must stay sync.
   Set<String> _repeatersWithRegions = {};
   late ChatService _chatService;
-  late SonarPingService _sonarService;
+  late SoundService _sounds;
 
   late MapStateNotifier _notifier;
 
@@ -86,7 +86,7 @@ class _MapScreenState extends State<MapScreen> {
     super.initState();
     _notifier = MapStateNotifier();
     _chatService = ChatService(_locationService.loraCompanion);
-    _sonarService = SonarPingService();
+    _sounds = SoundService();
     _initialize();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) maybeShowAntennaWarning(context);
@@ -160,10 +160,7 @@ class _MapScreenState extends State<MapScreen> {
     final coveragePrecision = await _settingsService.getCoveragePrecision();
     final ignoredPrefix = await _settingsService.getIgnoredRepeaterPrefix();
     final includeOnly = await _settingsService.getIncludeOnlyRepeaters();
-    final sonarEnabled = await _settingsService.getSonarPingEnabled();
-    final sonarInterval = await _settingsService.getSonarPingInterval();
-    _sonarService.enabled = sonarEnabled;
-    _sonarService.intervalSeconds = sonarInterval;
+    await _sounds.load();
     final maxEdges = await _settingsService.getMaxEdgeResponses();
     final lockRotation = await _settingsService.getLockRotationNorth();
     
@@ -234,13 +231,13 @@ class _MapScreenState extends State<MapScreen> {
       // Stop tracking and auto-ping
       await _locationService.stopTracking();
       _locationService.disableAutoPing();
-      _sonarService.stop();
+      _sounds.stop();
       _notifier.setTracking(isTracking: false, autoPingEnabled: false);
     } else {
       // Start tracking
       final started = await _locationService.startTracking();
       if (started) {
-        _sonarService.start();
+        _sounds.start();
         // Auto-enable ping if LoRa is connected
         if (_notifier.state.loraConnected) {
           _locationService.enableAutoPing();
@@ -413,7 +410,7 @@ class _MapScreenState extends State<MapScreen> {
     _pingResultSubscription?.cancel();
     _pingCardTimer?.cancel();
     _geofenceStatusSubscription?.cancel();
-    _sonarService.dispose();
+    _sounds.dispose();
     _locationService.dispose();
     _notifier.dispose();
     super.dispose();
@@ -489,16 +486,7 @@ class _MapScreenState extends State<MapScreen> {
                 await _settingsService.setRegionDiscovery(v);
                 if (mounted) setState(() => _regionDiscoveryEnabled = v);
               },
-              sonarPingEnabled: _sonarService.enabled,
-              sonarPingInterval: _sonarService.intervalSeconds,
-              onSonarEnabledChanged: (v) async {
-                _sonarService.setEnabled(v);
-                await _settingsService.setSonarPingEnabled(v);
-              },
-              onSonarIntervalChanged: (v) async {
-                _sonarService.setInterval(v);
-                await _settingsService.setSonarPingInterval(v);
-              },
+              sounds: _sounds,
               onMaxEdgeResponsesChanged: (v) async {
                 _notifier.setMaxEdgeResponses(v);
                 await _settingsService.setMaxEdgeResponses(v);
@@ -719,6 +707,7 @@ class _MapScreenState extends State<MapScreen> {
 
   /// Show a ping's result card for kPingResultCardSeconds; a newer ping replaces it.
   void _showPingResult(PingResult result) {
+    _sounds.onPingResult(result);   // reply / no-reply sound (INWW-57)
     if (!mounted) return;
     _pingCardTimer?.cancel();
     setState(() => _lastPingResult = result);
